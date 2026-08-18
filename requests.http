@@ -1,0 +1,24 @@
+### Test 1: Valid POST Request (Should return 201 Created)
+POST http://localhost:3000/api/tasks
+Content-Type: application/json
+
+{
+  "title": "Learn PostgreSQL",
+  "description": "Connect Express to PostgreSQL"
+}
+
+###
+
+### Test 2: Invalid Request - Missing Title (Should return 400 Bad Request)
+POST http://localhost:3000/api/tasks
+Content-Type: application/json
+
+{
+  "title": "",
+  "description": "Missing a title"
+}
+
+###
+
+### Test 3: Check All Tasks (Should show newly created task)
+GET http://localhost:3000/api/tasks
