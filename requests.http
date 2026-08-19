@@ -22,3 +22,15 @@ Content-Type: application/json
 
 ### Test 3: Check All Tasks (Should show newly created task)
 GET http://localhost:3000/api/tasks
+
+### Create a task
+POST http://localhost:3000/api/tasks
+Content-Type: application/json
+
+{
+    "title": "Study Express",
+    "description": "Learn how Express routes work"
+}
+
+### Get all tasks
+GET http://localhost:3000/api/tasks
