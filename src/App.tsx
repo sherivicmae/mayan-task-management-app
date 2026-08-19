@@ -1,122 +1,124 @@
-import { useState } from 'react'
-import reactLogo from './assets/react.svg'
-import viteLogo from './assets/vite.svg'
-import heroImg from './assets/hero.png'
-import './App.css'
+import { useState, useMemo, useCallback } from "react";
+import { TaskForm } from "@/components/TaskForm";
+import { TaskList } from "@/components/TaskList";
+import { SearchBar } from "@/components/SearchBar";
+import { FilterTabs, type FilterType } from "@/components/FilterTabs";
+import { Button } from "@/components/ui/button";
+import { Separator } from "@/components/ui/separator";
+import { mockTasks } from "@/lib/mock-data";
+import type { Task } from "@/types/task";
+import { HugeiconsIcon } from "@hugeicons/react";
+import { Add01Icon } from "@hugeicons/core-free-icons";
 
 function App() {
-  const [count, setCount] = useState(0)
+  const [tasks, setTasks] = useState<Task[]>(mockTasks);
+  const [searchQuery, setSearchQuery] = useState("");
+  const [filter, setFilter] = useState<FilterType>("all");
+  const [formOpen, setFormOpen] = useState(false);
+  const [editingTask, setEditingTask] = useState<Task | null>(null);
+
+  const filteredTasks = useMemo(() => {
+    return tasks.filter((task) => {
+      const matchesSearch = task.title
+        .toLowerCase()
+        .includes(searchQuery.toLowerCase());
+      const matchesFilter =
+        filter === "all" ||
+        (filter === "completed" && task.completed) ||
+        (filter === "incomplete" && !task.completed);
+      return matchesSearch && matchesFilter;
+    });
+  }, [tasks, searchQuery, filter]);
+
+  const handleAddTask = useCallback(
+    (data: { title: string; description: string }) => {
+      const newTask: Task = {
+        id: crypto.randomUUID(),
+        title: data.title,
+        description: data.description,
+        completed: false,
+        createdAt: new Date().toISOString(),
+      };
+      setTasks((prev) => [newTask, ...prev]);
+    },
+    [],
+  );
+
+  const handleEditTask = useCallback(
+    (data: { title: string; description: string }) => {
+      if (!editingTask) return;
+      setTasks((prev) =>
+        prev.map((task) =>
+          task.id === editingTask.id
+            ? { ...task, title: data.title, description: data.description }
+            : task,
+        ),
+      );
+      setEditingTask(null);
+    },
+    [editingTask],
+  );
+
+  const handleToggleComplete = useCallback((id: number) => {
+    setTasks((prev) =>
+      prev.map((task) =>
+        task.id === id ? { ...task, completed: !task.completed } : task,
+      ),
+    );
+  }, []);
+
+  const handleDelete = useCallback((id: number) => {
+    setTasks((prev) => prev.filter((task) => task.id !== id));
+  }, []);
+
+  const handleOpenEdit = useCallback((task: Task) => {
+    setEditingTask(task);
+    setFormOpen(true);
+  }, []);
+
+  const handleFormOpenChange = useCallback((open: boolean) => {
+    setFormOpen(open);
+    if (!open) setEditingTask(null);
+  }, []);
 
   return (
-    <>
-      <section id="center">
-        <div className="hero">
-          <img src={heroImg} className="base" width="170" height="179" alt="" />
-          <img src={reactLogo} className="framework" alt="React logo" />
-          <img src={viteLogo} className="vite" alt="Vite logo" />
-        </div>
-        <div>
-          <h1>Get started</h1>
-          <p>
-            Edit <code>src/App.tsx</code> and save to test <code>HMR</code>
-          </p>
-        </div>
-        <button
-          type="button"
-          className="counter"
-          onClick={() => setCount((count) => count + 1)}
-        >
-          Count is {count}
-        </button>
-      </section>
+    <div className="min-h-screen bg-background">
+      <div className="mx-auto max-w-2xl px-4 py-8">
+        <div className="flex flex-col gap-6">
+          <div className="flex items-center justify-between">
+            <h1 className="text-2xl font-bold">Task Manager</h1>
+            <Button onClick={() => setFormOpen(true)}>
+              <HugeiconsIcon icon={Add01Icon} strokeWidth={2} />
+              Add Task
+            </Button>
+          </div>
 
-      <div className="ticks"></div>
+          <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
+            <div className="w-full sm:w-72">
+              <SearchBar value={searchQuery} onChange={setSearchQuery} />
+            </div>
+            <FilterTabs value={filter} onChange={setFilter} />
+          </div>
 
-      <section id="next-steps">
-        <div id="docs">
-          <svg className="icon" role="presentation" aria-hidden="true">
-            <use href="/icons.svg#documentation-icon"></use>
-          </svg>
-          <h2>Documentation</h2>
-          <p>Your questions, answered</p>
-          <ul>
-            <li>
-              <a href="https://vite.dev/" target="_blank">
-                <img className="logo" src={viteLogo} alt="" />
-                Explore Vite
-              </a>
-            </li>
-            <li>
-              <a href="https://react.dev/" target="_blank">
-                <img className="button-icon" src={reactLogo} alt="" />
-                Learn more
-              </a>
-            </li>
-          </ul>
-        </div>
-        <div id="social">
-          <svg className="icon" role="presentation" aria-hidden="true">
-            <use href="/icons.svg#social-icon"></use>
-          </svg>
-          <h2>Connect with us</h2>
-          <p>Join the Vite community</p>
-          <ul>
-            <li>
-              <a href="https://github.com/vitejs/vite" target="_blank">
-                <svg
-                  className="button-icon"
-                  role="presentation"
-                  aria-hidden="true"
-                >
-                  <use href="/icons.svg#github-icon"></use>
-                </svg>
-                GitHub
-              </a>
-            </li>
-            <li>
-              <a href="https://chat.vite.dev/" target="_blank">
-                <svg
-                  className="button-icon"
-                  role="presentation"
-                  aria-hidden="true"
-                >
-                  <use href="/icons.svg#discord-icon"></use>
-                </svg>
-                Discord
-              </a>
-            </li>
-            <li>
-              <a href="https://x.com/vite_js" target="_blank">
-                <svg
-                  className="button-icon"
-                  role="presentation"
-                  aria-hidden="true"
-                >
-                  <use href="/icons.svg#x-icon"></use>
-                </svg>
-                X.com
-              </a>
-            </li>
-            <li>
-              <a href="https://bsky.app/profile/vite.dev" target="_blank">
-                <svg
-                  className="button-icon"
-                  role="presentation"
-                  aria-hidden="true"
-                >
-                  <use href="/icons.svg#bluesky-icon"></use>
-                </svg>
-                Bluesky
-              </a>
-            </li>
-          </ul>
-        </div>
-      </section>
+          <Separator />
 
-      <div className="ticks"></div>
-      <section id="spacer"></section>
-    </>
-  )
+          <TaskList
+            tasks={filteredTasks}
+            onToggleComplete={handleToggleComplete}
+            onEdit={handleOpenEdit}
+            onDelete={handleDelete}
+          />
+
+          <TaskForm
+            open={formOpen}
+            onOpenChange={handleFormOpenChange}
+            onSubmit={editingTask ? handleEditTask : handleAddTask}
+            task={editingTask}
+          />
+        </div>
+      </div>
+    </div>
+  );
 }
 
-export default App
+export default App;
