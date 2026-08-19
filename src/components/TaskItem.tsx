@@ -17,6 +17,7 @@ import {
   Cancel01Icon,
 } from "@hugeicons/core-free-icons";
 import type { Task } from "@/types/task";
+import { formatDate } from "@/lib/utils";
 
 interface TaskItemProps {
   task: Task;
@@ -44,19 +45,25 @@ export function TaskItem({
         <CardTitle className={task.completed ? "line-through" : ""}>
           {task.title}
         </CardTitle>
+
         <CardAction>
           <Badge variant={task.completed ? "default" : "secondary"}>
             {task.completed ? "Completed" : "Incomplete"}
           </Badge>
         </CardAction>
       </CardHeader>
-      <CardContent>
+
+      <CardContent className="flex flex-col gap-2">
         {task.description && (
           <CardDescription className={task.completed ? "line-through" : ""}>
             {task.description}
           </CardDescription>
         )}
+        <span className="text-xs text-muted-foreground">
+          Created {formatDate(task.createdAt)}
+        </span>
       </CardContent>
+
       <div className="flex gap-2 px-4 pb-4">
         <Button
           variant={task.completed ? "secondary" : "default"}
@@ -73,6 +80,7 @@ export function TaskItem({
           <HugeiconsIcon icon={PencilEdit01Icon} strokeWidth={2} />
           <span className="sr-only">Edit</span>
         </Button>
+
         {showConfirm ? (
           <div className="flex gap-1 ml-auto">
             <Button variant="destructive" size="sm" onClick={handleDelete}>
