@@ -1,21 +1,25 @@
-import { useState, useMemo, useCallback } from "react";
+import { useState, useMemo, useCallback, useEffect } from "react";
 import { TaskForm } from "@/components/TaskForm";
 import { TaskList } from "@/components/TaskList";
 import { SearchBar } from "@/components/SearchBar";
 import { FilterTabs, type FilterType } from "@/components/FilterTabs";
 import { Button } from "@/components/ui/button";
 import { Separator } from "@/components/ui/separator";
-import { mockTasks } from "@/lib/mock-data";
 import type { Task } from "@/types/task";
+import { taskApi } from "@/services/api";
 import { HugeiconsIcon } from "@hugeicons/react";
 import { Add01Icon } from "@hugeicons/core-free-icons";
 
 function App() {
-  const [tasks, setTasks] = useState<Task[]>(mockTasks);
+  const [tasks, setTasks] = useState<Task[]>([]);
   const [searchQuery, setSearchQuery] = useState("");
   const [filter, setFilter] = useState<FilterType>("all");
   const [formOpen, setFormOpen] = useState(false);
   const [editingTask, setEditingTask] = useState<Task | null>(null);
+
+  useEffect(() => {
+    taskApi.getTasks().then(setTasks).catch(console.error);
+  }, []);
 
   const filteredTasks = useMemo(() => {
     return tasks.filter((task) => {
@@ -31,44 +35,56 @@ function App() {
   }, [tasks, searchQuery, filter]);
 
   const handleAddTask = useCallback(
-    (data: { title: string; description: string }) => {
-      const newTask: Task = {
-        id: crypto.randomUUID(),
-        title: data.title,
-        description: data.description,
-        completed: false,
-        createdAt: new Date().toISOString(),
-      };
-      setTasks((prev) => [newTask, ...prev]);
+    async (data: { title: string; description: string }) => {
+      try {
+        const newTask = await taskApi.createTask(data);
+        setTasks((prev) => [newTask, ...prev]);
+      } catch (err) {
+        console.error("Error creating task:", err);
+      }
     },
     [],
   );
 
   const handleEditTask = useCallback(
-    (data: { title: string; description: string }) => {
+    async (data: { title: string; description: string }) => {
       if (!editingTask) return;
-      setTasks((prev) =>
-        prev.map((task) =>
-          task.id === editingTask.id
-            ? { ...task, title: data.title, description: data.description }
-            : task,
-        ),
-      );
-      setEditingTask(null);
+      try {
+        const updated = await taskApi.updateTask(editingTask.id, data);
+        setTasks((prev) =>
+          prev.map((t) => (t.id === editingTask.id ? updated : t)),
+        );
+        setEditingTask(null);
+      } catch (err) {
+        console.error("Error updating task:", err);
+      }
     },
     [editingTask],
   );
 
-  const handleToggleComplete = useCallback((id: number) => {
-    setTasks((prev) =>
-      prev.map((task) =>
-        task.id === id ? { ...task, completed: !task.completed } : task,
-      ),
-    );
-  }, []);
+  const handleToggleComplete = useCallback(
+    async (id: number) => {
+      const target = tasks.find((t) => t.id === id);
+      if (!target) return;
+      try {
+        const updated = await taskApi.updateTask(id, {
+          completed: !target.completed,
+        });
+        setTasks((prev) => prev.map((t) => (t.id === id ? updated : t)));
+      } catch (err) {
+        console.error("Error toggling task status:", err);
+      }
+    },
+    [tasks],
+  );
 
-  const handleDelete = useCallback((id: number) => {
-    setTasks((prev) => prev.filter((task) => task.id !== id));
+  const handleDelete = useCallback(async (id: number) => {
+    try {
+      await taskApi.deleteTask(id);
+      setTasks((prev) => prev.filter((t) => t.id !== id));
+    } catch (err) {
+      console.error("Error deleting task:", err);
+    }
   }, []);
 
   const handleOpenEdit = useCallback((task: Task) => {
