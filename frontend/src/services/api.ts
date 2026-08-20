@@ -1,6 +1,6 @@
 import type { Task } from "@/types/task";
 
-const API_BASE_URL = "http://localhost:3000/api"; // Adjust to your backend port
+const API_BASE_URL = import.meta.env.VITE_API_URL ?? "/api"; // Adjust to your backend port
 
 export const taskApi = {
 
