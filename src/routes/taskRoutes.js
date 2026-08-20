@@ -1,13 +1,16 @@
-const express = require("express");
-const router = express.Router();
+import express from "express";
+export const router = express.Router();
 
-const { createTask,getTasks,getTaskById,updateTask,deleteTask } = require("../controllers/taskController");
+import {
+  createTask,
+  deleteTask,
+  getTaskById,
+  getTasks,
+  updateTask,
+} from "../controllers/taskController.js";
 
 router.post("/", createTask);
-router.get("/",getTasks)
+router.get("/", getTasks);
 router.get("/:id", getTaskById);
 router.patch("/:id", updateTask);
-router.delete("/:id",deleteTask)
-
-
-module.exports = router;
+router.delete("/:id", deleteTask);
