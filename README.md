@@ -1,75 +1,176 @@
-# React + TypeScript + Vite
+# Task Management Application
 
-This template provides a minimal setup to get React working in Vite with HMR and some ESLint rules.
+A full-stack task management application built for managing tasks through a React frontend, Express.js REST API, and PostgreSQL database.
 
-Currently, two official plugins are available:
+## Features
 
-- [@vitejs/plugin-react](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react) uses [Oxc](https://oxc.rs)
-- [@vitejs/plugin-react-swc](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react-swc) uses [SWC](https://swc.rs/)
+- Create a task
+- Edit task title and description
+- Mark tasks as completed/incomplete
+- Delete tasks
+- Search tasks by title
+- Filter tasks by All, Completed, or Incomplete
+- Combine search and filter functionality
 
-## React Compiler
+## Tech Stack
 
-The React Compiler is not enabled on this template because of its impact on dev & build performances. To add it, see [this documentation](https://react.dev/learn/react-compiler/installation).
+### Frontend
 
-## Expanding the ESLint configuration
+- **React 19** + **TypeScript**
+- **Vite**
+- **Tailwind CSS** + **shadcn/ui**
 
-If you are developing a production application, we recommend updating the configuration to enable type-aware lint rules:
+### Backend
 
-```js
-export default defineConfig([
-  globalIgnores(['dist']),
-  {
-    files: ['**/*.{ts,tsx}'],
-    extends: [
-      // Other configs...
+- **Node.js** + **Express.js**
+- **Prisma ORM**
+- **PostgreSQL**
+- **Nodemon**
 
-      // Remove tseslint.configs.recommended and replace with this
-      tseslint.configs.recommendedTypeChecked,
-      // Alternatively, use this for stricter rules
-      tseslint.configs.strictTypeChecked,
-      // Optionally, add this for stylistic rules
-      tseslint.configs.stylisticTypeChecked,
+## Project Structure
 
-      // Other configs...
-    ],
-    languageOptions: {
-      parserOptions: {
-        project: ['./tsconfig.node.json', './tsconfig.app.json'],
-        tsconfigRootDir: import.meta.dirname,
-      },
-      // other options...
-    },
-  },
-])
-
+```text
+task-management-app/
+├── backend/
+│   ├── prisma/
+│   │   ├── migrations/
+│   │   └── schema.prisma
+│   ├── src/
+│   │   ├── controllers/
+│   │   ├── db/
+│   │   ├── routes/
+│   │   └── server.js
+│   ├── .env
+│   ├── prisma.config.js
+│   └── package.json
+│
+├── frontend/
+│   ├── src/
+│   │   ├── components/
+│   │   ├── lib/
+│   │   ├── types/
+│   │   ├── App.tsx
+│   │   └── main.tsx
+│   └── package.json
+│
+└── README.md
 ```
 
-You can also install [eslint-plugin-react-x](https://github.com/Rel1cx/eslint-react/tree/main/packages/plugins/eslint-plugin-react-x) and [eslint-plugin-react-dom](https://github.com/Rel1cx/eslint-react/tree/main/packages/plugins/eslint-plugin-react-dom) for React-specific lint rules:
+## Prerequisites
 
-```js
-// eslint.config.js
-import reactX from 'eslint-plugin-react-x'
-import reactDom from 'eslint-plugin-react-dom'
+- Node.js 18+
+- npm
+- PostgreSQL
 
-export default defineConfig([
-  globalIgnores(['dist']),
-  {
-    files: ['**/*.{ts,tsx}'],
-    extends: [
-      // Other configs...
-      // Enable lint rules for React
-      reactX.configs['recommended-typescript'],
-      // Enable lint rules for React DOM
-      reactDom.configs.recommended,
-    ],
-    languageOptions: {
-      parserOptions: {
-        project: ['./tsconfig.node.json', './tsconfig.app.json'],
-        tsconfigRootDir: import.meta.dirname,
-      },
-      // other options...
-    },
-  },
-])
+## Installation
 
+### 1. Clone the repository
+
+```bash
+git clone <repository-url>
+cd task-management-app
 ```
+
+### 2. Setup Backend
+
+```bash
+cd backend
+npm install
+```
+
+Create a `.env` file:
+
+```env
+DATABASE_URL="postgresql://USERNAME:PASSWORD@localhost:5432/DATABASE_NAME?schema=public"
+```
+
+Start the backend:
+
+```bash
+npm run dev
+```
+
+The backend automatically applies Prisma migrations, generates the Prisma Client, and starts the Express server.
+
+Backend:
+
+```text
+http://localhost:3000
+```
+
+### 3. Setup Frontend
+
+Open a new terminal:
+
+```bash
+cd frontend
+npm install
+npm run dev
+```
+
+Frontend:
+
+```text
+http://localhost:5173
+```
+
+## Application Flow
+
+```text
+React Frontend
+      │
+      │ HTTP Requests
+      ▼
+Express REST API
+      │
+      │ Prisma ORM
+      ▼
+PostgreSQL
+```
+
+The frontend communicates with the backend through REST API endpoints. The backend handles the request, uses Prisma to interact with PostgreSQL, and returns the result to the frontend.
+
+## API Endpoints
+
+| Method | Endpoint | Description |
+|---|---|---|
+| POST | `/api/tasks` | Create a task |
+| GET | `/api/tasks` | Get all tasks |
+| GET | `/api/tasks/:id` | Get a task |
+| PATCH | `/api/tasks/:id` | Update a task |
+| DELETE | `/api/tasks/:id` | Delete a task |
+
+### Search & Filter
+
+| Request | Description |
+|---|---|
+| `/api/tasks?search=task` | Search by title |
+| `/api/tasks?completed=true` | Get completed tasks |
+| `/api/tasks?completed=false` | Get incomplete tasks |
+| `/api/tasks?search=task&completed=true` | Search completed tasks |
+
+## Error Handling
+
+The API returns appropriate HTTP status codes for common errors.
+
+| Status | Description |
+|---|---|
+| `200` | Request successful |
+| `201` | Task created |
+| `400` | Invalid request |
+| `404` | Task not found |
+| `500` | Server error |
+
+## Development Commands
+
+| Command | Description |
+|---|---|
+| `npm run dev` | Start the development server |
+| `npm run build` | Build for production |
+| `npm run lint` | Run the linter |
+
+## Notes
+
+- Authentication is not included as it is outside the requirements.
+- Due dates, categories, and other additional features are intentionally not included.
+- The backend and frontend run as separate development servers.

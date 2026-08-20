@@ -5,7 +5,7 @@ export function cn(...inputs: ClassValue[]) {
   return twMerge(clsx(inputs))
 }
 
-// Reusable Date Formatting Utility
+// Reusable date formatting utility
 export function formatDate(dateString: string): string {
   if (!dateString) return "";
   
