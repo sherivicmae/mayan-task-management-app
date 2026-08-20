@@ -1,0 +1,97 @@
+### Test 1: Valid POST Request (Should return 201 Created)
+POST http://localhost:3000/api/tasks
+Content-Type: application/json
+
+{
+  "title": "Learn PostgreSQL",
+  "description": "Connect Express to PostgreSQL"
+}
+
+###
+
+### Test 2: Invalid Request - Missing Title (Should return 400 Bad Request)
+POST http://localhost:3000/api/tasks
+Content-Type: application/json
+
+{
+  "title": "",
+  "description": "Missing a title"
+}
+
+###
+
+### Test 3: Check All Tasks (Should show newly created task)
+GET http://localhost:3000/api/tasks
+
+### Create a task
+POST http://localhost:3000/api/tasks
+Content-Type: application/json
+
+{
+    "title": "Study Express 2",
+    "description": "Learn how Express routes work 2"
+}
+
+### Get all tasks
+GET http://localhost:3000/api/tasks
+
+### Delete 1 task
+DELETE http://localhost:3000/api/tasks/4
+
+
+# TEST UPDATE FUNCTION
+### Mark Task as Completed (Toggle Status)
+PATCH http://localhost:3000/api/tasks/1
+Content-Type: application/json
+
+{
+  "completed": true
+}
+
+### Edit Task Title and Description
+PATCH http://localhost:3000/api/tasks/1
+Content-Type: application/json
+
+{
+  "title": "Mastering Express & Prisma",
+  "description": "Updated description for task 1"
+}
+
+### Test Invalid Task ID (Should return 400 Bad Request)
+PATCH http://localhost:3000/api/tasks/invalid-id
+Content-Type: application/json
+
+{
+  "completed": true
+}
+
+### Test Non-Existent Task ID (Should return 404 Not Found)
+PATCH http://localhost:3000/api/tasks/999999
+Content-Type: application/json
+
+{
+  "completed": true
+}
+
+
+
+# TEST SEARCH
+### Get All Tasks
+
+GET http://localhost:3000/api/tasks
+
+### Search Only
+
+GET http://localhost:3000/api/tasks?search=express
+
+### Completed Only
+
+GET http://localhost:3000/api/tasks?completed=true
+
+### Incomplete Only
+
+GET http://localhost:3000/api/tasks?completed=false
+
+### Combined Search + Completed Filter
+
+GET http://localhost:3000/api/tasks?search=express&completed=true
